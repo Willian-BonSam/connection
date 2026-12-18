@@ -1,0 +1,6 @@
+-- Referência do que já foi aplicado no projeto Neon "connection" (banco neondb).
+-- Tabelas: admin_users, events, prayer_requests; regras de acesso (RLS) e função is_connection_admin().
+-- Visitantes (role anonymous): leem eventos publicados e enviam pedidos de oração.
+-- Administradores (linha em admin_users): gerenciam eventos e pedidos.
+-- Primeiro administrador, depois de criar o usuário em Auth > Users no console do Neon:
+--   insert into public.admin_users (user_id, role) select id::text, 'owner' from neon_auth."user" where email = 'seu@email.com';
