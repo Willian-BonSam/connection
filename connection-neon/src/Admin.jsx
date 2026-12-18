@@ -145,11 +145,20 @@ export default function AdminApp() {
     window.location.reload();
   }
 
+  const [signupMode, setSignupMode] = useState(false);
+
   async function login(event) {
     event.preventDefault();
     const fields = new FormData(event.target);
-    const { error } = await supabase.auth.signInWithPassword({ email: fields.get('email'), password: fields.get('password') });
-    if (error) return setNotice('E-mail ou senha incorretos.');
+    const email = String(fields.get('email')).trim();
+    const password = String(fields.get('password'));
+    if (signupMode) {
+      const { error: signUpError } = await supabase.auth.signUp({ email, password, options: { data: { name: email.split('@')[0] } } });
+      if (signUpError) return setNotice('Não foi possível criar a conta: ' + (signUpError.message || 'tente outra senha (mínimo 8 caracteres).'));
+    } else {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return setNotice('E-mail ou senha incorretos.');
+    }
     setNotice('');
     await loadAdminData();
   }
@@ -180,7 +189,8 @@ export default function AdminApp() {
           <form className="admin-form" onSubmit={login}>
             <label>E-mail<input name="email" type="email" required /></label>
             <label>Senha<input name="password" type="password" required /></label>
-            <button className="primary-button" type="submit">Entrar <ArrowLeft size={17} /></button>
+            <button className="primary-button" type="submit">{signupMode ? 'Criar conta' : 'Entrar'} <ArrowLeft size={17} /></button>
+            <button type="button" className="back-link" onClick={() => { setSignupMode(!signupMode); setNotice(''); }}>{signupMode ? 'Já tenho conta' : 'Criar conta (primeiro acesso)'}</button>
           </form>
           {notice && <p role="alert">{notice}</p>}
           <div className="admin-login-help"><ShieldCheck size={16} /><span>O acesso é protegido. Apenas proprietários e administradores autorizados podem alterar o conteúdo.</span></div>
